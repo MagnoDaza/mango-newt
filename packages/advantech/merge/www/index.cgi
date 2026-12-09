@@ -131,8 +131,6 @@ fi
 EP_ESC=$(htmlesc  "$MOD_PANGOLIN_SITE_ENDPOINT")
 ID_ESC=$(htmlesc  "$MOD_PANGOLIN_SITE_ID")
 SEC_ESC=$(htmlesc "$MOD_PANGOLIN_SITE_SECRET")
-EP_INPUT_ESC="$EP_ESC"
-[ -z "$MOD_PANGOLIN_SITE_ENDPOINT" ] && EP_INPUT_ESC="https://app.pangolin.net"
 
 # ── Log (escape HTML and dollar signs to prevent shell expansion in heredoc) ─
 LOG_HTML=""
@@ -232,7 +230,7 @@ ${SETTINGS_HINT}<form method="post">
   <input type="hidden" name="action" value="save">
   <div class="row">
     <label>Endpoint</label>
-    <input type="text" name="endpoint" value="${EP_INPUT_ESC}" ${DISABLED}>
+    <input type="text" name="endpoint" value="${EP_ESC}" ${DISABLED}>
   </div>
   <div class="row">
     <label>ID</label>

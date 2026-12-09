@@ -119,10 +119,6 @@ func runNewtMain(ctx context.Context) {
 
 	resolvedCfg := n.GetConfig()
 
-	if err := updates.CheckForUpdate("fosrl", "newt", newtVersion); err != nil {
-		logger.Error("Error checking for updates: %v\n", err)
-	}
-
 	// Initialize telemetry and the admin/metrics server
 	stopTelemetry := n.StartTelemetry(ctx)
 	defer stopTelemetry()

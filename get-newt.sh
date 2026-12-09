@@ -1,9 +1,9 @@
 #!/bin/sh
 
 # Get Newt - Cross-platform installation script
-# Usage: curl -fsSL https://raw.githubusercontent.com/fosrl/newt/refs/heads/main/get-newt.sh | sh
+# Usage: sh ./get-newt.sh
 #
-# Options (pass after `sh -s --`, e.g. `... | sh -s -- --version 1.19.0`):
+# Options (e.g. `sh ./get-newt.sh --version 1.19.0`):
 #   --version <version>  Install a specific release instead of the latest.
 #                        Can also be set with NEWT_VERSION.
 #   --path <file>        Install to this exact path.
@@ -18,7 +18,6 @@ NC='\033[0m' # No Color
 
 # GitHub repository info
 REPO="fosrl/newt"
-RELEASE_API_URL="https://api.fossorial.io/api/v1/versions/newt"
 
 # Function to print colored output
 print_status() {
@@ -46,31 +45,27 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 1' INT TERM
 
-# Fetch the latest release info (version and asset checksums) from the
-# Fossorial API into RELEASE_INFO. Returns 1 if it isn't available.
-RELEASE_INFO=""
+# Fetch GitHub release metadata for the latest release or a specific tag.
 fetch_release_info() {
+    release_url="https://api.github.com/repos/${REPO}/releases/$1"
     if command -v curl >/dev/null 2>&1; then
-        RELEASE_INFO=$(curl -fsSL "$RELEASE_API_URL" 2>/dev/null || true)
+        RELEASE_INFO=$(curl -fsSL "$release_url" 2>/dev/null || true)
     else
-        RELEASE_INFO=$(wget -qO- "$RELEASE_API_URL" 2>/dev/null || true)
+        RELEASE_INFO=$(wget -qO- "$release_url" 2>/dev/null || true)
     fi
-    RELEASE_INFO=$(printf '%s' "$RELEASE_INFO" | tr -d '\n\r')
-    [ -n "$RELEASE_INFO" ]
 }
 
-# latestVersion from RELEASE_INFO, without a leading "v". Parsed without jq.
-release_info_version() {
-    printf '%s' "$RELEASE_INFO" |
-        sed -n 's/.*"latestVersion"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' |
-        sed 's/^v//'
-}
-
-# Published sha256 of a release asset from RELEASE_INFO, or nothing.
+# Match the digest and download URL in the same asset object.
 release_info_digest() {
-    asset_re=$(printf '%s' "$1" | sed 's/[][\.*^$/]/\\&/g')
-    printf '%s' "$RELEASE_INFO" |
-        sed -n "s/.*\"${asset_re}\"[[:space:]]*:[[:space:]]*\"\([0-9a-f]\{64\}\)\".*/\1/p"
+    printf '%s\n' "$RELEASE_INFO" |
+        awk -F '"' -v url="${BASE_URL}/$1" '
+            /^    \{$/ { asset_url = digest = "" }
+            /^      "browser_download_url":/ { asset_url = $4 }
+            /^      "digest":/ && $4 ~ /^sha256:[0-9a-f]+$/ && length($4) == 71 {
+                digest = substr($4, 8)
+            }
+            /^    \}/ && asset_url == url && digest != "" { print digest; exit }
+        '
 }
 
 # sha256 of a file, with whichever tool this system has.
@@ -90,7 +85,7 @@ sha256_of() {
 
 # Check a downloaded file against the checksum published for its release
 # asset. Exits on a mismatch; warns and carries on when there's no published
-# checksum (pinned older version, or the API was unreachable).
+# checksum or the metadata API is unreachable.
 verify_checksum() {
     checksum_file="$1"
     checksum_asset="$2"
@@ -211,17 +206,8 @@ parse_args() {
     done
 }
 
-# Set VERSION and BASE_URL for the release to install: the requested version,
-# else the latest from the Fossorial API, else GitHub's latest release (which
-# is a plain redirect, not a rate-limited GitHub API call). RELEASE_INFO is
-# cleared unless it describes the chosen version, so its checksums are only
-# ever used for the release they belong to.
+# Use a versioned download when possible so the binary and digest use the same tag.
 resolve_release() {
-    latest=""
-    if fetch_release_info; then
-        latest=$(release_info_version)
-    fi
-
     if [ -n "$REQUESTED_VERSION" ]; then
         VERSION=$(printf '%s' "$REQUESTED_VERSION" | sed 's/^v//')
         case "$VERSION" in
@@ -232,21 +218,17 @@ resolve_release() {
         esac
         print_status "Requested version: v${VERSION}"
         BASE_URL="https://github.com/${REPO}/releases/download/${VERSION}"
-        if [ "$VERSION" != "$latest" ]; then
-            RELEASE_INFO=""
-        fi
+        fetch_release_info "tags/${VERSION}"
         return
     fi
 
-    if [ -n "$latest" ]; then
-        VERSION="$latest"
-        print_status "Latest version: v${VERSION}"
+    fetch_release_info latest
+    VERSION=$(printf '%s\n' "$RELEASE_INFO" | sed -n 's/^  "tag_name": "\([0-9A-Za-z.+-][0-9A-Za-z.+-]*\)",*$/\1/p')
+    if [ -n "$VERSION" ]; then
+        print_status "Latest version: v${VERSION#v}"
         BASE_URL="https://github.com/${REPO}/releases/download/${VERSION}"
     else
-        VERSION=""
         RELEASE_INFO=""
-        print_warning "Could not get the latest version from ${RELEASE_API_URL}"
-        print_warning "Falling back to the latest release on GitHub"
         BASE_URL="https://github.com/${REPO}/releases/latest/download"
     fi
 }
