@@ -65,7 +65,7 @@ type versionResponse struct {
 var ErrAutoUpdateUnsupportedInOfficialContainer = errors.New("auto-update unsupported in container images")
 
 // isOfficialContainer returns true when the process is running inside an
-// official Fossorial-built container image.  The image sets
+// Mango container image. The image sets
 // NEWT_SYSTEM_SUBSTRATE="CONTAINER" at build time; users running newt in their own
 // containers (or bare-metal) will not have this variable set.
 func isOfficialContainer() bool {

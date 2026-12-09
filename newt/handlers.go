@@ -878,7 +878,7 @@ func (n *Newt) registerHandlers(ctx context.Context) {
 			if n.client.GetServerVersion() != "" {
 				n.clientsOnConnect()
 			} else {
-				logger.Warn("CLIENTS WILL NOT WORK ON THIS VERSION OF NEWT WITH THIS VERSION OF PANGOLIN, PLEASE UPDATE THE SERVER TO 1.13 OR HIGHER OR DOWNGRADE NEWT")
+				logger.Warn("CLIENTS WILL NOT WORK ON THIS VERSION OF NEWT WITH THIS VERSION OF MANGO, PLEASE UPDATE THE SERVER TO 1.13 OR HIGHER OR DOWNGRADE NEWT")
 			}
 
 			sendBlueprint(n.client, n.config.BlueprintFile)

@@ -1,5 +1,5 @@
 {
-  description = "newt - A tunneling client for Pangolin";
+  description = "newt - A tunneling client for Mango";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
@@ -59,9 +59,9 @@
             versionCheckProgramArg = [ "-version" ];
 
             meta = {
-              description = "A tunneling client for Pangolin";
-              homepage = "https://github.com/fosrl/newt";
-              license = lib.licenses.gpl3;
+              description = "A tunneling client for Mango";
+              homepage = "https://github.com/MagnoDaza/mango-newt";
+              license = lib.licenses.agpl3Only;
               maintainers = [
                 lib.maintainers.water-sucks
               ];

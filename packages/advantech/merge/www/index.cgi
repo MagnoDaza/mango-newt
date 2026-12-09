@@ -157,7 +157,7 @@ HEAD_START
 [ "$STATUS_CLASS" = "running" ] && printf '<meta http-equiv="refresh" content="10">\n'
 
 cat << 'STATIC_HEAD'
-<title>Pangolin Site</title>
+<title>Mango Site</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:8px;border-top:3px solid #79BD28;background:#fff;color:#000}
@@ -193,7 +193,7 @@ a:hover{text-decoration:underline}
 <div class="topline">
 <a href="/">&laquo; Back to Router</a>
 </div>
-<div class="app-title">Router Apps - Pangolin Site</div>
+<div class="app-title">Router Apps - Mango Site</div>
 <div class="window">
 STATIC_HEAD
 

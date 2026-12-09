@@ -3,7 +3,7 @@
 # Get Newt - Cross-platform installation script
 # Usage: sh ./get-newt.sh
 #
-# Options (e.g. `sh ./get-newt.sh --version 1.19.0`):
+# Options (e.g. `sh ./get-newt.sh --version v1.19.0`):
 #   --version <version>  Install a specific release instead of the latest.
 #                        Can also be set with NEWT_VERSION.
 #   --path <file>        Install to this exact path.
@@ -17,7 +17,7 @@ YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
 # GitHub repository info
-REPO="fosrl/newt"
+REPO="MagnoDaza/mango-newt"
 
 # Function to print colored output
 print_status() {
@@ -132,32 +132,24 @@ detect_platform() {
     case "$(uname -m)" in
         x86_64|amd64)   arch="amd64" ;;
         arm64|aarch64)  arch="arm64" ;;
-        armv7l|armv6l)
-            if [ "$os" = "linux" ]; then
-                if [ "$(uname -m)" = "armv6l" ]; then
-                    arch="arm32v6"
-                else
-                    arch="arm32"
-                fi
-            else
-                arch="arm64"
-            fi
-            ;;
-        riscv64)
-            if [ "$os" = "linux" ]; then
-                arch="riscv64"
-            else
-                print_error "RISC-V architecture only supported on Linux"
-                exit 1
-            fi
-            ;;
+        armv7l)         arch="arm32" ;;
+        armv6l)         arch="arm32v6" ;;
+        riscv64)        arch="riscv64" ;;
         *)
             print_error "Unsupported architecture: $(uname -m)"
             exit 1
             ;;
     esac
 
-    printf '%s_%s' "$os" "$arch"
+    case "${os}_${arch}" in
+        linux_*|darwin_amd64|darwin_arm64|freebsd_amd64|freebsd_arm64|windows_amd64)
+            printf '%s_%s' "$os" "$arch"
+            ;;
+        *)
+            print_error "No release asset for ${os}/${arch}"
+            exit 1
+            ;;
+    esac
 }
 
 # Determine installation directory (default fallback)
@@ -209,14 +201,15 @@ parse_args() {
 # Use a versioned download when possible so the binary and digest use the same tag.
 resolve_release() {
     if [ -n "$REQUESTED_VERSION" ]; then
-        VERSION=$(printf '%s' "$REQUESTED_VERSION" | sed 's/^v//')
+        VERSION=${REQUESTED_VERSION#v}
         case "$VERSION" in
             ""|*[!0-9A-Za-z.+-]*)
                 print_error "Invalid version: ${REQUESTED_VERSION}"
                 exit 1
                 ;;
         esac
-        print_status "Requested version: v${VERSION}"
+        VERSION="v${VERSION}"
+        print_status "Requested version: ${VERSION}"
         BASE_URL="https://github.com/${REPO}/releases/download/${VERSION}"
         fetch_release_info "tags/${VERSION}"
         return

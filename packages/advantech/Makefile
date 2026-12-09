@@ -1,6 +1,7 @@
 MODNAME     := newt
-VERSION     := 1.12.5
-RELEASE_URL := https://github.com/fosrl/newt/releases/download/$(VERSION)
+VERSION     ?=
+RELEASES    := https://github.com/MagnoDaza/mango-newt/releases
+RELEASE_URL := $(if $(VERSION),$(RELEASES)/download/v$(patsubst v%,%,$(VERSION)),$(RELEASES)/latest/download)
 PLATFORM    ?= v4
 
 # Map Advantech platform to newt release binary name
@@ -27,7 +28,7 @@ all: $(OUTFILE)
 # Cache the downloaded binary in bin/ (re-download only if missing)
 $(BINDIR)/$(BINARY):
 	mkdir -p $(BINDIR)
-	@echo "Downloading $(BINARY) $(VERSION) for platform $(PLATFORM)..."
+	@echo "Downloading $(BINARY) $(or $(VERSION),latest) for platform $(PLATFORM)..."
 	wget -q -O $@ "$(RELEASE_URL)/$(BINARY)" 2>/dev/null || \
 		curl -fsSL -o $@ "$(RELEASE_URL)/$(BINARY)"
 	chmod +x $@

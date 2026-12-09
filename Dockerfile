@@ -27,8 +27,7 @@ RUN apk --no-cache add ca-certificates tzdata iputils
 COPY --from=builder /newt /usr/local/bin/
 COPY entrypoint.sh /
 
-# Marks this as an official Fossorial container image.
-# Auto-update is disabled in official images — update by pulling a new image tag.
+# Disables auto-update in the Mango container image. Pull a new image tag to update.
 ENV NEWT_SYSTEM_SUBSTRATE="CONTAINER"
 
 # Admin/metrics endpoint (Prometheus scrape)

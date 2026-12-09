@@ -1,4 +1,4 @@
-# Create Pangolin resources from Kubernetes Service annotations.
+# Create Mango resources from Kubernetes Service annotations.
 #
 # Run newt with --kubernetes (or KUBERNETES_ENABLED=true). Optionally restrict
 # it to one namespace with --kubernetes-namespace (KUBERNETES_NAMESPACE), or to

@@ -560,7 +560,7 @@ func Load(opts Options) (newtpkg.Config, error) {
 
 	fs := flag.NewFlagSet("newt", flag.ExitOnError)
 
-	fs.StringVar(&cfg.Endpoint, "endpoint", cfg.Endpoint, "Endpoint of your pangolin server")
+	fs.StringVar(&cfg.Endpoint, "endpoint", cfg.Endpoint, "Endpoint of your Mango server")
 	fs.StringVar(&cfg.ID, "id", cfg.ID, "Newt ID")
 	fs.StringVar(&cfg.Secret, "secret", cfg.Secret, "Newt secret")
 	fs.StringVar(&mtuStr, "mtu", mtuStr, "MTU to use")
